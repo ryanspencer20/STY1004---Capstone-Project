@@ -18,6 +18,13 @@ namespace IoTPlatform.Infrastructure
 
         public Database()
         {
+            var overridePath = Environment.GetEnvironmentVariable("IOTPLATFORM_DB_PATH");
+            if (!string.IsNullOrWhiteSpace(overridePath))
+            {
+                DbPath = overridePath;
+                return;
+            }
+
             var folder = Environment.SpecialFolder.LocalApplicationData;
             var path = Environment.GetFolderPath(folder);
             DbPath = System.IO.Path.Join(path, "telemetry.db");

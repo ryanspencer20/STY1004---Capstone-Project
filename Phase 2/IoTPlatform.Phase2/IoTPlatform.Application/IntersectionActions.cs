@@ -85,6 +85,30 @@ namespace IoTPlatform.Application
             repositoryLocation.UpdateLocation(location);
         }
 
+        public SignalRule ExecuteUpdateRule(
+            SerialNumber locationSerial,
+            Approach approach,
+            int minGreen,
+            int maxGreen,
+            int yellow,
+            int advancedGreen,
+            int threshold,
+            bool isEnabled)
+        {
+            var location = GetLocationBySerialNumber(locationSerial);
+            var rule = SignalRule.Create(
+                locationSerial, approach, minGreen, maxGreen, yellow, advancedGreen, threshold, isEnabled);
+            repositoryRule.Apply(location, rule);
+            return rule;
+        }
+
+        public void ExecuteDeleteRule(SerialNumber locationSerial, Approach approach)
+        {
+            var location = GetLocationBySerialNumber(locationSerial);
+            location.RemoveRule(approach);
+            repositoryLocation.UpdateLocation(location);
+        }
+
         public TrafficTelemetry InsertRecord(SerialNumber device, Approach approach, int count, decimal speed)
         {
             var telemetry = TrafficTelemetry.Record(device, approach, count, speed);
@@ -96,6 +120,22 @@ namespace IoTPlatform.Application
             var telemetry = repositoryTelemetry.GetTelemetryByTelemetryId(telemetryId)
                 ?? throw new InvalidOperationException("Telemetry not found.");
             return telemetry;
+        }
+        public bool EvaluateOverride(SerialNumber location, Approach approach, int vehicleCount)
+       {
+            var rule = GetRule(location, approach);
+            var reading = TrafficTelemetry.Record(SerialNumber.Parse("CAM-001"), approach, vehicleCount, 1m);
+            return rule.ShouldOverride(reading);
+       }
+        public VehicleSignalState EvaluateNextState(
+            SerialNumber location,
+            Approach approach,
+            VehicleSignalState current,
+            int elapsedSeconds
+        )
+        {
+            var rule = GetRule(location, approach);
+            return rule.NextState(current, elapsedSeconds);
         }
     }
 }

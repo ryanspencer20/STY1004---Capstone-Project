@@ -4,22 +4,34 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace IoTPlatform.Api.Controllers;
 
+/// <summary>
+/// Camera readings. Route: <c>api/telemetry</c>. There is no GET.
+/// The stored key is the camera serial, the timestamp, and the approach.
+/// </summary>
 [ApiController]
 [Route("api/telemetry")]
 public class TelemetryController : ControllerBase
 {
-    // Dependency injection for the DeviceActions and IntersectionActions classes
     private readonly DeviceActions _deviceActions;
     private readonly IntersectionActions _intersectionActions;
 
-    // Constructor for the TelemetryController to inject the DeviceActions and IntersectionActions classes
     public TelemetryController(DeviceActions deviceActions, IntersectionActions intersectionActions)
     {
         _deviceActions = deviceActions;
         _intersectionActions = intersectionActions;
     }
-    // InsertTelemetry method for the POST request to insert a new telemetry record
+
+    /// <summary>
+    /// Stores one reading. The camera must already exist.
+    /// <c>TrafficTelemetry.Record</c> rejects a speed of 0 or below and a negative vehicle count.
+    /// </summary>
+    /// <response code="201">The reading was stored. <c>recordedAt</c> is UTC.</response>
+    /// <response code="400">The serial, count, or speed was rejected. The body is the domain message.</response>
+    /// <response code="404">No camera exists for that serial.</response>
     [HttpPost]
+    [ProducesResponseType(typeof(TelemetryResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public IActionResult InsertTelemetry([FromBody] InsertTelemetryRequest request)
     {
         try
@@ -49,20 +61,30 @@ public class TelemetryController : ControllerBase
         }
     }
 }
-// InsertTelemetryRequest class for the POST request
+
+/// <summary>Body for <c>POST /api/telemetry</c>.</summary>
 public class InsertTelemetryRequest
 {
+    /// <summary>Camera serial, <c>CAM-###</c>. The camera must already be saved.</summary>
     public string DeviceSerial { get; set; } = string.Empty;
+
+    /// <summary><c>NorthSouth</c> or <c>EastWest</c>.</summary>
     public Approach Approach { get; set; }
+
     public int VehicleCount { get; set; }
+
+    /// <summary>Kilometres per hour. Must be greater than zero.</summary>
     public decimal SpeedKph { get; set; }
 }
-// TelemetryResponse class for the GET request
+
+/// <summary>Body returned by <c>POST /api/telemetry</c>. There is no GET for a single reading.</summary>
 public class TelemetryResponse
 {
     public string DeviceSerial { get; set; } = string.Empty;
     public Approach Approach { get; set; }
     public int VehicleCount { get; set; }
     public decimal SpeedKph { get; set; }
+
+    /// <summary>UTC timestamp assigned when the reading was recorded.</summary>
     public DateTimeOffset RecordedAt { get; set; }
 }

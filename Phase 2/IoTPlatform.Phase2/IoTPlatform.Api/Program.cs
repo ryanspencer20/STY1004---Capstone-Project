@@ -23,8 +23,13 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
 
-// Add Swagger for API documentation
-builder.Services.AddSwaggerGen();
+// Swagger reads the XML comments on the controllers so each call shows its summary and status codes.
+builder.Services.AddSwaggerGen(options =>
+{
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    options.IncludeXmlComments(xmlPath);
+});
 
 var app = builder.Build();
 
@@ -41,9 +46,12 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+// Creates the SQLite tables in telemetry.db on startup. The file lives under the local application data folder.
 using (var database = new Database())
 {
     database.Database.Migrate();
 }
 
 app.Run();
+
+public partial class Program { }

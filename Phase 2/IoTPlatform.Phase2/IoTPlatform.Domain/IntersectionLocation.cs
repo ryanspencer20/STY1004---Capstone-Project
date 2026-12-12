@@ -262,5 +262,16 @@ namespace IoTPlatform.Domain
 
             rules.Add(rule);
         }
+
+        public void RemoveRule(Approach approach)
+        {
+            var index = rules.FindIndex(existing => existing.Approach == approach);
+            if (index < 0)
+            {
+                throw new InvalidOperationException("Rule not found.");
+            }
+
+            rules.RemoveAt(index);
+        }
     }
 }
