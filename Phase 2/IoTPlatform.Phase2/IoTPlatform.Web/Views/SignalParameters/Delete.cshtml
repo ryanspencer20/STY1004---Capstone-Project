@@ -1,0 +1,37 @@
+﻿@model IoTPlatform.Web.Models.SignalParameters
+
+@{
+    ViewData["Title"] = "Delete Signal Parameters";
+}
+
+<h1>Delete Signal Parameters</h1>
+
+<dl class="row">
+    <dt class="col-sm-4">Intersection serial number</dt>
+    <dd class="col-sm-8">@Model.LocationSerial</dd>
+
+    <dt class="col-sm-4">Approach</dt>
+    <dd class="col-sm-8">@(Model.Approach == "NorthSouth" ? "North–South" : "East–West")</dd>
+
+    <dt class="col-sm-4">Minimum green (seconds)</dt>
+    <dd class="col-sm-8">@Model.MinGreenSeconds</dd>
+
+    <dt class="col-sm-4">Maximum green (seconds)</dt>
+    <dd class="col-sm-8">@Model.MaxGreenSeconds</dd>
+
+    <dt class="col-sm-4">Vehicle count override threshold</dt>
+    <dd class="col-sm-8">@Model.CountOverrideThreshold</dd>
+
+    <dt class="col-sm-4">Yellow duration (seconds)</dt>
+    <dd class="col-sm-8">@Model.YellowSeconds</dd>
+
+    <dt class="col-sm-4">Advanced green duration (seconds)</dt>
+    <dd class="col-sm-8">@Model.AdvancedGreenSeconds</dd>
+
+    <dt class="col-sm-4">Status</dt>
+    <dd class="col-sm-8">@(Model.IsEnabled ? "Enabled" : "Disabled")</dd>
+</dl>
+
+<p>Are you sure you want to delete the signal parameters?</p>
+<button type="button" class="btn btn-danger" disabled>Delete</button>
+<a asp-action="Index" class="btn btn-link">Cancel</a>

@@ -1,0 +1,52 @@
+﻿@model IEnumerable<IoTPlatform.Web.Models.SignalParameters>
+
+@{
+    ViewData["Title"] = "Signal Parameters";
+}
+
+<h1>Signal Parameters</h1>
+<p><a asp-action="Create">Create New</a></p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Intersection</th>
+            <th>Approach</th>
+            <th>Min green (seconds)</th>
+            <th>Max green (seconds)</th>
+            <th>Count threshold</th>
+            <th>Yellow (seconds)</th>
+            <th>Advanced green (seconds)</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.LocationSerial</td>
+                <td>@item.Approach</td>
+                <td>@item.MinGreenSeconds</td>
+                <td>@item.MaxGreenSeconds</td>
+                <td>@item.CountOverrideThreshold</td>
+                <td>@item.YellowSeconds</td>
+                <td>@item.AdvancedGreenSeconds</td>
+                <td>@(item.IsEnabled ? "Enabled" : "Disabled")</td>
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-locationSerial="@item.LocationSerial"
+                       asp-route-approach="@item.Approach">Edit</a>
+                    |
+                    <a asp-action="Details"
+                       asp-route-locationSerial="@item.LocationSerial"
+                       asp-route-approach="@item.Approach">Details</a>
+                    |
+                    <a asp-action="Delete"
+                       asp-route-locationSerial="@item.LocationSerial"
+                       asp-route-approach="@item.Approach">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
