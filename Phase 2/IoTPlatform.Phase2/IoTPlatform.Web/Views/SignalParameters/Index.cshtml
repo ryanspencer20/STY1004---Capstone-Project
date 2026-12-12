@@ -12,7 +12,9 @@
         <tr>
             <th>Intersection</th>
             <th>Approach</th>
-            <th>Green (seconds)</th>
+            <th>Min green (seconds)</th>
+            <th>Max green (seconds)</th>
+            <th>Count threshold</th>
             <th>Yellow (seconds)</th>
             <th>Advanced green (seconds)</th>
             <th>Status</th>
@@ -25,9 +27,11 @@
             <tr>
                 <td>@item.LocationSerial</td>
                 <td>@item.Approach</td>
-                <td>@item.GreenSeconds</td>
+                <td>@item.MinGreenSeconds</td>
+                <td>@item.MaxGreenSeconds</td>
+                <td>@item.CountOverrideThreshold</td>
                 <td>@item.YellowSeconds</td>
-                <td>@(item.AdvancedGreenSeconds == 0 ? "Off" : item.AdvancedGreenSeconds.ToString())</td>
+                <td>@item.AdvancedGreenSeconds</td>
                 <td>@(item.IsEnabled ? "Enabled" : "Disabled")</td>
                 <td>
                     <a asp-action="Edit"

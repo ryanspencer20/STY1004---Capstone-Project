@@ -5,6 +5,10 @@
 }
 
 <h1>Create Signal Parameters</h1>
+@if (ViewData["StatusMessage"] != null)
+{
+    <p class="text-success">@ViewData["StatusMessage"]</p>
+}
 
 <div class="row">
     <div class="col-md-4">
@@ -28,9 +32,21 @@
             </div>
 
             <div class="mb-3">
-                <label asp-for="GreenSeconds" class="form-label"></label>
-                <input asp-for="GreenSeconds" class="form-control" />
-                <span asp-validation-for="GreenSeconds" class="text-danger"></span>
+                <label asp-for="MinGreenSeconds" class="form-label"></label>
+                <input asp-for="MinGreenSeconds" class="form-control" />
+                <span asp-validation-for="MinGreenSeconds" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MaxGreenSeconds" class="form-label"></label>
+                <input asp-for="MaxGreenSeconds" class="form-control" />
+                <span asp-validation-for="MaxGreenSeconds" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="CountOverrideThreshold" class="form-label"></label>
+                <input asp-for="CountOverrideThreshold" class="form-control" />
+                <span asp-validation-for="CountOverrideThreshold" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
@@ -42,7 +58,6 @@
             <div class="mb-3">
                 <label asp-for="AdvancedGreenSeconds" class="form-label"></label>
                 <input asp-for="AdvancedGreenSeconds" class="form-control" />
-                <div class="form-text">Leave at 0 if advanced green is off.</div>
                 <span asp-validation-for="AdvancedGreenSeconds" class="text-danger"></span>
             </div>
 

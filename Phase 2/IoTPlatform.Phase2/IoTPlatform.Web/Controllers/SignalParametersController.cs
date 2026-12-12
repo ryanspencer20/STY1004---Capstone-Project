@@ -53,6 +53,12 @@ public class SignalParametersController : Controller
     [ValidateAntiForgeryToken]
     public IActionResult Edit(SignalParameters parameters)
     {
+        if (parameters.MinGreenSeconds > parameters.MaxGreenSeconds)
+        {
+            ModelState.AddModelError(nameof(parameters.MinGreenSeconds),
+                "Minimum green cannot be greater than maximum green.");
+        }
+
         if (!ModelState.IsValid)
         {
             return View(parameters);
@@ -70,7 +76,10 @@ public class SignalParametersController : Controller
         {
             LocationSerial = "INT-001",
             Approach = "NorthSouth",
-            GreenSeconds = 30,
+            MinGreenSeconds = 20,
+            MaxGreenSeconds = 45,
+            CountOverrideThreshold = 10,
+            AdvancedGreenSeconds = 5,
             YellowSeconds = 4,
             IsEnabled = true
         }
@@ -85,12 +94,18 @@ public class SignalParametersController : Controller
     [ValidateAntiForgeryToken]
     public IActionResult Create(SignalParameters parameters)
     {
+        if (parameters.MinGreenSeconds > parameters.MaxGreenSeconds)
+        {
+            ModelState.AddModelError(nameof(parameters.MinGreenSeconds),
+                "Minimum green cannot be greater than maximum green.");
+        }
+
         if (!ModelState.IsValid)
         {
             return View(parameters);
         }
 
-        ModelState.AddModelError(string.Empty, "The form passed validation. Saving will be available when the API is connected.");
+        ViewData["StatusMessage"] = "The form passed validation. Saving will be available when the API is connected.";
 
         return View(parameters);
     }
