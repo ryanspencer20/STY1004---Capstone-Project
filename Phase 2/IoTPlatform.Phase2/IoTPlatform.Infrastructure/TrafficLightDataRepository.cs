@@ -320,6 +320,7 @@ namespace IoTPlatform.Infrastructure
             using var db = new Database();
 
             return db.Signal_Rules
+                .AsEnumerable()
                 .Select(r => SignalRule.Create(
                     SerialNumber.Parse(r.Location_Serial),
                     r.Approach,

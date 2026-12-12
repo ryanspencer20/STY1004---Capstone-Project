@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="IoTPlatform.Domain/IoTPlatform.Domain.csproj" />
+  <Project Path="IoTPlatform.Api/IoTPlatform.Api.csproj" />
   <Project Path="IoTPlatform.Application/IoTPlatform.Application.csproj" />
   <Project Path="IoTPlatform.Infrastructure/IoTPlatform.Infrastructure.csproj" />
   <Project Path="IoTPlatform.Web/IoTPlatform.Web.csproj" />

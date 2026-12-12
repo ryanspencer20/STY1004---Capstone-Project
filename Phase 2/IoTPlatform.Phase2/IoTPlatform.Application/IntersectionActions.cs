@@ -41,6 +41,41 @@ namespace IoTPlatform.Application
             return location; 
         }
 
+        public void ExecuteRegisterLocation(SerialNumber serial, string name, double latitude, double longitude)
+        {
+            var location = IntersectionLocation.Register(serial, name, latitude, longitude);
+            repositoryLocation.SaveLocation(location);
+        }
+
+        public IntersectionLocation GetLocationBySerialNumber(SerialNumber serial)
+        {
+            return repositoryLocation.GetLocationBySerial(serial)
+                ?? throw new InvalidOperationException("Location not found.");
+        }
+
+        public void ExecuteCreateRule(
+            SerialNumber location,
+            Approach approach,
+            int minGreen,
+            int maxGreen,
+            int yellow,
+            int advancedGreen,
+            int threshold,
+            bool isEnabled)
+        {
+            var rule = SignalRule.Create(
+                location, approach, minGreen, maxGreen, yellow, advancedGreen, threshold, isEnabled);
+            ExecuteAddRule(location, rule);
+        }
+
+        public SignalRule GetRule(SerialNumber location, Approach approach)
+        {
+            var rule = repositoryRule.GetAll()
+                .FirstOrDefault(existing => existing.LocationSerial == location && existing.Approach == approach);
+
+            return rule ?? throw new InvalidOperationException("Rule not found.");
+        }
+
         public void ExecuteAddRule(SerialNumber locationSerial, SignalRule rule)
         {
             var location = repositoryLocation.GetLocationBySerial(locationSerial)
