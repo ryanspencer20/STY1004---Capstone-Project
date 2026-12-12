@@ -1,0 +1,29 @@
+﻿@model IoTPlatform.Web.Models.SignalParameters
+
+@{
+    ViewData["Title"] = "Signal Parameter Details";
+}
+
+<h1>Signal Parameter Details</h1>
+
+<dl class="row">
+    <dt class="col-sm-4">Intersection serial number</dt>
+    <dd class="col-sm-8">@Model.LocationSerial</dd>
+
+    <dt class="col-sm-4">Approach</dt>
+    <dd class="col-sm-8">@(Model.Approach == "NorthSouth" ? "North–South" : "East–West")</dd>
+
+    <dt class="col-sm-4">Green duration (seconds)</dt>
+    <dd class="col-sm-8">@Model.GreenSeconds</dd>
+
+    <dt class="col-sm-4">Yellow duration (seconds)</dt>
+    <dd class="col-sm-8">@Model.YellowSeconds</dd>
+
+    <dt class="col-sm-4">Advanced green duration (seconds)</dt>
+    <dd class="col-sm-8">@(Model.AdvancedGreenSeconds == 0 ? "Off" : Model.AdvancedGreenSeconds.ToString())</dd>
+
+    <dt class="col-sm-4">Status</dt>
+    <dd class="col-sm-8">@(Model.IsEnabled ? "Enabled" : "Disabled")</dd>
+</dl>
+
+<a asp-action="Index">Back to List</a>

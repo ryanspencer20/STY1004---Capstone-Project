@@ -1,0 +1,58 @@
+﻿@model IoTPlatform.Web.Models.SignalParameters
+
+@{
+    ViewData["Title"] = "Create Signal Parameters";
+}
+
+<h1>Create Signal Parameters</h1>
+
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="LocationSerial" class="form-label"></label>
+                <input asp-for="LocationSerial" class="form-control" />
+                <span asp-validation-for="LocationSerial" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Approach" class="form-label"></label>
+                <select asp-for="Approach" class="form-select">
+                    <option value="">Select an approach</option>
+                    <option value="NorthSouth">North–South</option>
+                    <option value="EastWest">East–West</option>
+                </select>
+                <span asp-validation-for="Approach" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="GreenSeconds" class="form-label"></label>
+                <input asp-for="GreenSeconds" class="form-control" />
+                <span asp-validation-for="GreenSeconds" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="YellowSeconds" class="form-label"></label>
+                <input asp-for="YellowSeconds" class="form-control" />
+                <span asp-validation-for="YellowSeconds" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="AdvancedGreenSeconds" class="form-label"></label>
+                <input asp-for="AdvancedGreenSeconds" class="form-control" />
+                <div class="form-text">Leave at 0 if advanced green is off.</div>
+                <span asp-validation-for="AdvancedGreenSeconds" class="text-danger"></span>
+            </div>
+
+            <div class="form-check mb-3">
+                <input asp-for="IsEnabled" class="form-check-input" />
+                <label asp-for="IsEnabled" class="form-check-label"></label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Create</button>
+            <a asp-action="Index" class="btn btn-link">Back to List</a>
+        </form>
+    </div>
+</div>
