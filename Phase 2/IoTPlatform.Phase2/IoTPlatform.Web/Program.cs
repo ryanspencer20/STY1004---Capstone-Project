@@ -9,8 +9,18 @@ builder.Services.AddControllersWithViews();
 // Added: read the IoTPlatform.Api base URL from appsettings.json. 
 var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"] ?? "http://localhost:5279";
 
-// Added: Register SignalRulesApiClient as a typed HttpClient targeting the API base URL.
+// Added: Register typed HttpClients targeting the API base URL.
 builder.Services.AddHttpClient<SignalRulesApiClient>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+});
+
+builder.Services.AddHttpClient<IntersectionLocationsApiClient>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+});
+
+builder.Services.AddHttpClient<IntersectionDevicesApiClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
 });

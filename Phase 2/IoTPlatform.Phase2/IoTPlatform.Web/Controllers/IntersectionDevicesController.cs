@@ -1,10 +1,18 @@
 ﻿using IoTPlatform.Web.Models;
+using IoTPlatform.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IoTPlatform.Web.Controllers
 {
     public class IntersectionDevicesController : Controller
     {
+        private readonly IntersectionDevicesApiClient _devicesClient;
+
+        public IntersectionDevicesController(IntersectionDevicesApiClient devicesClient)
+        {
+            _devicesClient = devicesClient;
+        }
+
         [HttpGet]
         public IActionResult Create()
         {
@@ -13,52 +21,82 @@ namespace IoTPlatform.Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(IntersectionDeviceViewModel device)
+        public async Task<IActionResult> Create(IntersectionDeviceViewModel device)
         {
             if (!ModelState.IsValid)
             {
                 return View(device);
             }
 
-            ViewData["StatusMessage"] =
-                "The form passed validation. Saving will be available when the API is connected.";
-
-            return View(device);
-        }
-
-        public IActionResult Index()
-        {
-            return View(GetSampleDevices());
-        }
-
-        [HttpGet]
-        public IActionResult Details(string deviceSerial)
-        {
-            var device = GetSampleDevices()
-                .Find(item => item.DeviceSerial == deviceSerial);
-
-            if (device == null)
+            try
             {
-                return NotFound();
+                var (success, errorMessage) = await _devicesClient.CreateDeviceAsync(device);
+
+                if (success)
+                {
+                    ViewData["StatusMessage"] =
+                        $"Device '{device.DeviceSerial}' was registered with the API.";
+                    ModelState.Clear();
+                    return View(new IntersectionDeviceViewModel());
+                }
+
+                ModelState.AddModelError(
+                    string.Empty,
+                    errorMessage ?? "Unable to save intersection device.");
+            }
+            catch (HttpRequestException ex)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    $"Could not reach the API: {ex.Message}");
             }
 
             return View(device);
         }
 
-        private static List<IntersectionDeviceViewModel> GetSampleDevices()
+        [HttpGet]
+        public async Task<IActionResult> Index()
         {
-            return new List<IntersectionDeviceViewModel>
+            try
             {
-                new IntersectionDeviceViewModel
+                var devices = await _devicesClient.GetAllDevicesAsync();
+                return View(devices.ToList());
+            }
+            catch (HttpRequestException ex)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    $"Could not load intersection devices from the API: {ex.Message}");
+                return View("Error");
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Details(string deviceSerial)
+        {
+            if (string.IsNullOrWhiteSpace(deviceSerial))
+            {
+                return BadRequest();
+            }
+
+            try
+            {
+                var device = await _devicesClient.GetDeviceAsync(deviceSerial);
+
+                if (device == null)
                 {
-                    DeviceSerial = "CAM-001",
-                    LocationSerial = "INT-001",
-                    Name = "Sample Camera",
-                    FacingDirection = "North",
-                    FirmwareVersion = "1.0",
-                    Status = "Commissioned"
+                    return NotFound();
                 }
-            };
+
+                return View(device);
+            }
+            catch (HttpRequestException ex)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    $"Could not load intersection device from the API: {ex.Message}");
+                return View("Error");
+            }
         }
     }
 }

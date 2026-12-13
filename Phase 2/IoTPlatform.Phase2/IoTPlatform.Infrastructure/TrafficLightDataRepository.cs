@@ -34,6 +34,23 @@ namespace IoTPlatform.Infrastructure
                 row.Added_At);
         }
 
+        public IReadOnlyList<IntersectionDevice> GetAllDevices()
+        {
+            using var db = new Database();
+
+            return db.IntersectionDevices
+                .AsEnumerable()
+                .Select(row => IntersectionDevice.Restore(
+                    SerialNumber.Parse(row.Device_Serial),
+                    SerialNumber.Parse(row.Location_Serial),
+                    row.Device_Name,
+                    row.Facing_Direction,
+                    row.Firmware_Version,
+                    row.Status,
+                    row.Added_At))
+                .ToList();
+        }
+
         public void SaveDevice(IntersectionDevice device)
         {
             using var db = new Database();
@@ -82,6 +99,7 @@ namespace IoTPlatform.Infrastructure
 
             db.SaveChanges();
         }
+
         public TrafficTelemetry SaveTelemetry(TrafficTelemetry reading)
         {
             using var db = new Database();
@@ -195,6 +213,51 @@ namespace IoTPlatform.Infrastructure
                 state?.NorthSouthPedestrian ?? PedestrianSignalState.DontWalk,
                 state?.EastWestPedestrian ?? PedestrianSignalState.DontWalk,
                 rules);
+        }
+
+        public IReadOnlyList<IntersectionLocation> GetAllLocations()
+        {
+            using var db = new Database();
+
+            var locations = db.Locations.ToList();
+            var statesBySerial = db.Signal_States.ToDictionary(s => s.Location_Serial);
+            var rulesBySerial = db.Signal_Rules
+                .AsEnumerable()
+                .GroupBy(r => r.Location_Serial)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            var result = new List<IntersectionLocation>();
+
+            foreach (var row in locations)
+            {
+                var serial = SerialNumber.Parse(row.Location_Serial);
+                statesBySerial.TryGetValue(row.Location_Serial, out var state);
+
+                var rules = rulesBySerial.TryGetValue(row.Location_Serial, out var ruleRows)
+                    ? ruleRows.Select(r => SignalRule.Create(
+                        serial,
+                        r.Approach,
+                        r.Min_Green_Time_Sec,
+                        r.Max_Green_Time_Sec,
+                        r.Yellow_Time_Sec,
+                        r.Advanced_Green_Time_Sec,
+                        r.CountOverrideThreshold,
+                        r.IsEnabled)).ToList()
+                    : new List<SignalRule>();
+
+                result.Add(IntersectionLocation.Restore(
+                    serial,
+                    string.IsNullOrWhiteSpace(row.Location_Name) ? row.Location_Serial : row.Location_Name,
+                    row.Latitude,
+                    row.Longitude,
+                    state?.NorthSouthVehicle ?? VehicleSignalState.Red,
+                    state?.EastWestVehicle ?? VehicleSignalState.Red,
+                    state?.NorthSouthPedestrian ?? PedestrianSignalState.DontWalk,
+                    state?.EastWestPedestrian ?? PedestrianSignalState.DontWalk,
+                    rules));
+            }
+
+            return result;
         }
 
         public void SaveLocation(IntersectionLocation location)

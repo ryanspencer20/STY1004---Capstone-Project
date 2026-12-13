@@ -97,6 +97,28 @@ dotnet run --project IoTPlatform.Web
 
 The dashboard listens on `http://localhost:5168` and `https://localhost:7241`. The signal-parameter pages are under the Signal Parameters controller.
 
+### Intersection Locations & Devices (API + Web)
+
+From `Phase 2/IoTPlatform.Phase2`, start `IoTPlatform.Api` in one terminal and `IoTPlatform.Web` in a second terminal:
+
+```bash
+dotnet run --project IoTPlatform.Api/IoTPlatform.Api.csproj
+```
+
+```bash
+dotnet run --project IoTPlatform.Web/IoTPlatform.Web.csproj
+```
+
+**API routes (`IoTPlatform.Api`):**
+- `/swagger` — Swagger UI for testing endpoints
+
+
+**Web routes (`IoTPlatform.Web`):**
+- `/IntersectionLocations` — live locations list
+- `/IntersectionDevices` — live devices list
+- `/SignalParameter` - signal parameters list
+
+
 ## Run with Docker
 
 Requires Docker Desktop. From the repository root:

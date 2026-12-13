@@ -44,6 +44,29 @@ public class IntersectionsController : ControllerBase
     }
 
     /// <summary>
+    /// Returns all intersections.
+    /// </summary>
+    /// <response code="200">All stored locations and their current vehicle signals.</response>
+    [HttpGet]
+    [ProducesResponseType(typeof(IEnumerable<IntersectionResponse>), StatusCodes.Status200OK)]
+    public IActionResult GetAllIntersections()
+    {
+        var items = _intersectionActions.GetAllLocations()
+            .Select(location => new IntersectionResponse
+            {
+                LocationSerial = location.LocationSerial.Value,
+                Name = location.LocationName,
+                Latitude = location.Latitude,
+                Longitude = location.Longitude,
+                NorthSouthVehicle = location.NorthSouthVehicle,
+                EastWestVehicle = location.EastWestVehicle
+            })
+            .ToList();
+
+        return Ok(items);
+    }
+
+    /// <summary>
     /// Returns one intersection by serial, for example <c>INT-002</c>.
     /// </summary>
     /// <response code="200">The location and the current vehicle signal on each approach.</response>
