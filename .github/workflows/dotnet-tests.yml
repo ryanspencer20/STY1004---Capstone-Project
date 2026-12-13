@@ -1,0 +1,36 @@
+name: Phase 2 Build & Unit Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: Phase 2/IoTPlatform.Phase2
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore IoTPlatform.Phase2.slnx
+
+      - name: Build Phase 2 solution
+        run: dotnet build IoTPlatform.Phase2.slnx --configuration Release --no-restore
+
+      - name: Run Phase 2 unit tests
+        run: dotnet test IoTPlatform.Phase2.slnx --configuration Release --no-build --verbosity normal
