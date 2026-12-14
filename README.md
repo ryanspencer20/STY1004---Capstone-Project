@@ -266,6 +266,49 @@ The results to assert:
 | POST `/api/violations/speeding` at 70, then 82 | 204, then 201 |
 | POST `/api/violations/red-light` for `CAM-000` | 404 |
 
+### Intersection Locations & Devices (API + Web)
+
+From `Phase 2/IoTPlatform.Phase2`, start `IoTPlatform.Api` in one terminal and `IoTPlatform.Web` in a second terminal:
+
+```bash
+dotnet run --project IoTPlatform.Api/IoTPlatform.Api.csproj
+```
+
+```bash
+dotnet run --project IoTPlatform.Web/IoTPlatform.Web.csproj
+```
+
+**API routes (`IoTPlatform.Api`):**
+- `/swagger` — Swagger UI for testing endpoints
+
+
+**Web routes (`IoTPlatform.Web`):**
+- `/IntersectionLocations` — live locations list
+- `/IntersectionDevices` — live devices list
+- `/SignalParameter` - signal parameters list
+
+
+## Run with Docker
+
+Requires Docker Desktop. From the repository root:
+
+    docker compose up --build
+
+| Service | URL |
+|---|---|
+| API (Swagger) | http://localhost:8080/swagger |
+| Dashboard | http://localhost:8081 |
+
+The API stores `telemetry.db` on the `telemetry-data` volume, so saved locations, devices, and rules survive a restart. Only the API container opens the database.
+
+Stop the platform with `Ctrl+C`, then:
+
+    docker compose down
+
+To start over with an empty database, remove the volume too:
+
+    docker compose down -v
+
 ## Team roles
 
 Each person commits under their own GitHub account and should be able to explain the code in their commits.

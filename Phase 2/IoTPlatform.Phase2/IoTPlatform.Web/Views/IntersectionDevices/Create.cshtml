@@ -1,0 +1,59 @@
+﻿@model IoTPlatform.Web.Models.IntersectionDeviceViewModel
+
+@{
+    ViewData["Title"] = "Register Intersection Device";
+}
+
+<h1>Register Intersection Device</h1>
+
+@if (ViewData["StatusMessage"] != null)
+{
+    <p class="text-success">@ViewData["StatusMessage"]</p>
+}
+
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="DeviceSerial" class="form-label">Camera serial number</label>
+                <input asp-for="DeviceSerial" class="form-control" />
+                <span asp-validation-for="DeviceSerial" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="LocationSerial" class="form-label">Intersection serial number</label>
+                <input asp-for="LocationSerial" class="form-control" />
+                <span asp-validation-for="LocationSerial" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="FacingDirection" class="form-label">Facing direction</label>
+                <select asp-for="FacingDirection" class="form-select">
+                    <option value="">Select a direction</option>
+                    <option value="North">North</option>
+                    <option value="South">South</option>
+                    <option value="East">East</option>
+                    <option value="West">West</option>
+                </select>
+                <span asp-validation-for="FacingDirection" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="FirmwareVersion" class="form-label">Firmware version</label>
+                <input asp-for="FirmwareVersion" class="form-control" />
+                <span asp-validation-for="FirmwareVersion" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Register</button>
+            <a asp-action="Index" class="btn btn-link">Back to List</a>
+        </form>
+    </div>
+</div>

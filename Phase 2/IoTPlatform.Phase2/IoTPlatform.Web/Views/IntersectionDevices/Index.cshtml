@@ -1,0 +1,40 @@
+﻿@model List<IoTPlatform.Web.Models.IntersectionDeviceViewModel>
+
+@{
+    ViewData["Title"] = "Intersection Devices";
+}
+
+<h1>Intersection Devices</h1>
+
+<p><a asp-action="Create">Register New Device</a></p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Camera serial</th>
+            <th>Intersection</th>
+            <th>Name</th>
+            <th>Direction</th>
+            <th>Firmware</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var device in Model)
+        {
+            <tr>
+                <td>@device.DeviceSerial</td>
+                <td>@device.LocationSerial</td>
+                <td>@device.Name</td>
+                <td>@device.FacingDirection</td>
+                <td>@device.FirmwareVersion</td>
+                <td>@device.Status</td>
+                <td>
+                    <a asp-action="Details"
+                       asp-route-deviceSerial="@device.DeviceSerial">Details</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

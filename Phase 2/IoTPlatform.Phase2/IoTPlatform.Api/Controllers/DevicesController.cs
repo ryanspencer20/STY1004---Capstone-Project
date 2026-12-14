@@ -45,6 +45,29 @@ public class DevicesController : ControllerBase
     }
 
     /// <summary>
+    /// Returns all cameras.
+    /// </summary>
+    /// <response code="200">All stored cameras.</response>
+    [HttpGet]
+    [ProducesResponseType(typeof(IEnumerable<DeviceResponse>), StatusCodes.Status200OK)]
+    public IActionResult GetAllDevices()
+    {
+        var items = _deviceActions.GetAllDevices()
+            .Select(device => new DeviceResponse
+            {
+                DeviceSerial = device.Serial.Value,
+                LocationSerial = device.LocationSerial.Value,
+                Name = device.DisplayName,
+                FacingDirection = device.FacingDirection,
+                FirmwareVersion = device.FirmwareVersion,
+                Status = device.Status
+            })
+            .ToList();
+
+        return Ok(items);
+    }
+
+    /// <summary>
     /// Returns one camera by serial, for example <c>CAM-001</c>.
     /// </summary>
     /// <response code="200">The saved camera, including its lifecycle status.</response>

@@ -53,6 +53,11 @@ namespace IoTPlatform.Application
                 ?? throw new InvalidOperationException("Location not found.");
         }
 
+        public IReadOnlyList<IntersectionLocation> GetAllLocations()
+        {
+            return repositoryLocation.GetAllLocations();
+        }
+
         public void ExecuteCreateRule(
             SerialNumber location,
             Approach approach,
@@ -121,12 +126,14 @@ namespace IoTPlatform.Application
                 ?? throw new InvalidOperationException("Telemetry not found.");
             return telemetry;
         }
+
         public bool EvaluateOverride(SerialNumber location, Approach approach, int vehicleCount)
-       {
+        {
             var rule = GetRule(location, approach);
             var reading = TrafficTelemetry.Record(SerialNumber.Parse("CAM-001"), approach, vehicleCount, 1m);
             return rule.ShouldOverride(reading);
-       }
+        }
+
         public VehicleSignalState EvaluateNextState(
             SerialNumber location,
             Approach approach,

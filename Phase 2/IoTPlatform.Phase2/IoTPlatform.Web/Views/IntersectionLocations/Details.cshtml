@@ -1,0 +1,23 @@
+﻿@model IoTPlatform.Web.Models.IntersectionLocationViewModel
+
+@{
+    ViewData["Title"] = "Intersection Location Details";
+}
+
+<h1>Intersection Location Details</h1>
+
+<dl class="row">
+    <dt class="col-sm-4">Intersection serial number</dt>
+    <dd class="col-sm-8">@Model.LocationSerial</dd>
+
+    <dt class="col-sm-4">Name</dt>
+    <dd class="col-sm-8">@Model.Name</dd>
+
+    <dt class="col-sm-4">Latitude</dt>
+    <dd class="col-sm-8">@Model.Latitude</dd>
+
+    <dt class="col-sm-4">Longitude</dt>
+    <dd class="col-sm-8">@Model.Longitude</dd>
+</dl>
+
+<a asp-action="Index">Back to List</a>

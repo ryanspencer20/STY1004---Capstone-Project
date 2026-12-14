@@ -1,0 +1,29 @@
+﻿@model IoTPlatform.Web.Models.IntersectionDeviceViewModel
+
+@{
+    ViewData["Title"] = "Intersection Device Details";
+}
+
+<h1>Intersection Device Details</h1>
+
+<dl class="row">
+    <dt class="col-sm-4">Camera serial number</dt>
+    <dd class="col-sm-8">@Model.DeviceSerial</dd>
+
+    <dt class="col-sm-4">Intersection serial number</dt>
+    <dd class="col-sm-8">@Model.LocationSerial</dd>
+
+    <dt class="col-sm-4">Name</dt>
+    <dd class="col-sm-8">@Model.Name</dd>
+
+    <dt class="col-sm-4">Facing direction</dt>
+    <dd class="col-sm-8">@Model.FacingDirection</dd>
+
+    <dt class="col-sm-4">Firmware version</dt>
+    <dd class="col-sm-8">@Model.FirmwareVersion</dd>
+
+    <dt class="col-sm-4">Status</dt>
+    <dd class="col-sm-8">@Model.Status</dd>
+</dl>
+
+<a asp-action="Index">Back to List</a>

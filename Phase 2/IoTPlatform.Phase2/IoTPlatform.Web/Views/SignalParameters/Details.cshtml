@@ -13,14 +13,20 @@
     <dt class="col-sm-4">Approach</dt>
     <dd class="col-sm-8">@(Model.Approach == "NorthSouth" ? "North–South" : "East–West")</dd>
 
-    <dt class="col-sm-4">Green duration (seconds)</dt>
-    <dd class="col-sm-8">@Model.GreenSeconds</dd>
+    <dt class="col-sm-4">Minimum green (seconds)</dt>
+    <dd class="col-sm-8">@Model.MinGreenSeconds</dd>
+
+    <dt class="col-sm-4">Maximum green (seconds)</dt>
+    <dd class="col-sm-8">@Model.MaxGreenSeconds</dd>
+
+    <dt class="col-sm-4">Vehicle count override threshold</dt>
+    <dd class="col-sm-8">@Model.CountOverrideThreshold</dd>
 
     <dt class="col-sm-4">Yellow duration (seconds)</dt>
     <dd class="col-sm-8">@Model.YellowSeconds</dd>
 
     <dt class="col-sm-4">Advanced green duration (seconds)</dt>
-    <dd class="col-sm-8">@(Model.AdvancedGreenSeconds == 0 ? "Off" : Model.AdvancedGreenSeconds.ToString())</dd>
+    <dd class="col-sm-8">@Model.AdvancedGreenSeconds</dd>
 
     <dt class="col-sm-4">Status</dt>
     <dd class="col-sm-8">@(Model.IsEnabled ? "Enabled" : "Disabled")</dd>

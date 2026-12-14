@@ -31,6 +31,11 @@ namespace IoTPlatform.Application
             return device;
         }
 
+        public IReadOnlyList<IntersectionDevice> GetAllDevices()
+        {
+            return repository.GetAllDevices();
+        }
+
         public void ExecuteUpdateDevice(IntersectionDevice device)
         {
             // GetDeviceBySerial only confirms the device exists; the new

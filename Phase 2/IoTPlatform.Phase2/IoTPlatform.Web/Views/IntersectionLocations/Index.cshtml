@@ -1,0 +1,35 @@
+﻿@model List<IoTPlatform.Web.Models.IntersectionLocationViewModel>
+
+@{
+    ViewData["Title"] = "Intersection Locations";
+}
+
+<h1>Intersection Locations</h1>
+<p><a asp-action="Create">Create New</a></p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Serial number</th>
+            <th>Name</th>
+            <th>Latitude</th>
+            <th>Longitude</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var location in Model)
+        {
+            <tr>
+                <td>@location.LocationSerial</td>
+                <td>@location.Name</td>
+                <td>@location.Latitude</td>
+                <td>@location.Longitude</td>
+                <td>
+                    <a asp-action="Details"
+                       asp-route-locationSerial="@location.LocationSerial">Details</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
