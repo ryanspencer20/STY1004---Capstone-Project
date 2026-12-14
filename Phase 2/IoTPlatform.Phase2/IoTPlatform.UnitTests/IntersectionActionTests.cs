@@ -202,6 +202,11 @@ namespace IoTPlatform.UnitTests
         /// </summary>
         private sealed class StubIntersectionDeviceRepository : IIntersectionDeviceRepository
         {
+            public IReadOnlyList<IntersectionDevice> GetAllDevices()
+            {
+                throw new NotImplementedException();
+            }
+
             public IntersectionDevice? GetDeviceBySerial(SerialNumber serial) => null;
             public void SaveDevice(IntersectionDevice device) { }
             public void UpdateDevice(IntersectionDevice device) { }
@@ -236,6 +241,11 @@ namespace IoTPlatform.UnitTests
             }
 
             public IntersectionLocation? UpdatedLocation { get; private set; }
+
+            public IReadOnlyList<IntersectionLocation> GetAllLocations()
+            {
+                throw new NotImplementedException();
+            }
 
             public IntersectionLocation? GetLocationBySerial(SerialNumber serial) => location;
             public void SaveLocation(IntersectionLocation location) { }

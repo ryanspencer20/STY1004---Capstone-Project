@@ -151,6 +151,11 @@ namespace IoTPlatform.UnitTests
             public IntersectionDevice? SavedDevice { get; private set; }
             public IntersectionDevice? UpdatedDevice { get; private set; }
 
+            public IReadOnlyList<IntersectionDevice> GetAllDevices()
+            {
+                throw new NotImplementedException();
+            }
+
             public IntersectionDevice? GetDeviceBySerial(SerialNumber serial) => DeviceToReturn;
             public void SaveDevice(IntersectionDevice device) => SavedDevice = device;
             public void UpdateDevice(IntersectionDevice device) => UpdatedDevice = device;

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -218,6 +219,7 @@ namespace IoTPlatform.UnitTests
         private sealed class SpyDeviceRepository : IIntersectionDeviceRepository
         {
             public IntersectionDevice? DeviceToReturn { get; set; }
+            public IReadOnlyList<IntersectionDevice> GetAllDevices() => Array.Empty<IntersectionDevice>();
             public IntersectionDevice? GetDeviceBySerial(SerialNumber serial) => DeviceToReturn;
             public void SaveDevice(IntersectionDevice device) { }
             public void UpdateDevice(IntersectionDevice device) { }

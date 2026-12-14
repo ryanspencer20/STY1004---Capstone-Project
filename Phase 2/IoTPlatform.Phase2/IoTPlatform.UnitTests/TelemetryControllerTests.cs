@@ -143,6 +143,12 @@ namespace IoTPlatform.UnitTests
         private sealed class SpyDeviceRepository : IIntersectionDeviceRepository
         {
             public IntersectionDevice? DeviceToReturn { get; set; }
+
+            public IReadOnlyList<IntersectionDevice> GetAllDevices()
+            {
+                throw new NotImplementedException();
+            }
+
             public IntersectionDevice? GetDeviceBySerial(SerialNumber serial) => DeviceToReturn;
             public void SaveDevice(IntersectionDevice device) { }
             public void UpdateDevice(IntersectionDevice device) { }
@@ -162,6 +168,11 @@ namespace IoTPlatform.UnitTests
 
         private sealed class SpyLocationRepository : IIntersectionLocationRepository
         {
+            public IReadOnlyList<IntersectionLocation> GetAllLocations()
+            {
+                throw new NotImplementedException();
+            }
+
             public IntersectionLocation? GetLocationBySerial(SerialNumber serial) => null;
             public void SaveLocation(IntersectionLocation location) { }
             public void UpdateLocation(IntersectionLocation location) { }
