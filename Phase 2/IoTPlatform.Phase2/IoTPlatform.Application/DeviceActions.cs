@@ -36,6 +36,28 @@ namespace IoTPlatform.Application
             return repository.GetAllDevices();
         }
 
+        public IntersectionDevice ExecuteUpdateStatus(SerialNumber serial, DeviceLifecycle status)
+        {
+            var device = GetDeviceBySerialNumber(serial);
+
+            if (status == DeviceLifecycle.Active)
+            {
+                device.Activate();
+            }
+            else if (status == DeviceLifecycle.Decommissioned)
+            {
+                device.Deactivate();
+            }
+            else
+            {
+                throw new ArgumentException(
+                    "Status can be set to Active or Decommissioned.");
+            }
+
+            repository.UpdateDevice(device);
+            return device;
+        }
+
         public void ExecuteUpdateDevice(IntersectionDevice device)
         {
             // GetDeviceBySerial only confirms the device exists; the new
