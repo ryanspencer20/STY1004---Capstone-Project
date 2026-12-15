@@ -65,6 +65,32 @@ public class SignalRulesController : ControllerBase
             return Conflict(ex.Message);
         }
     }
+
+    /// <summary>
+    /// Returns every saved signal rule. An empty list is 200.
+    /// </summary>
+    /// <response code="200">All stored rules.</response>
+    [HttpGet]
+    [ProducesResponseType(typeof(IEnumerable<SignalRuleResponse>), StatusCodes.Status200OK)]
+    public IActionResult GetAllSignalRules()
+    {
+        var items = _intersectionActions.GetAllRules()
+            .Select(rule => new SignalRuleResponse
+            {
+                LocationSerial = rule.LocationSerial.Value,
+                Approach = rule.Approach,
+                MinGreenSeconds = rule.MinGreenSeconds,
+                MaxGreenSeconds = rule.MaxGreenSeconds,
+                YellowSeconds = rule.YellowSeconds,
+                AdvancedGreenSeconds = rule.AdvancedGreenSeconds,
+                CountOverrideThreshold = rule.CountOverrideThreshold,
+                IsEnabled = rule.IsEnabled
+            })
+            .ToList();
+
+        return Ok(items);
+    }
+
     /// <summary>
     /// Returns the rule for one location and approach, for example <c>INT-002</c> and <c>NorthSouth</c>.
     /// </summary>
@@ -214,7 +240,6 @@ public class SignalRulesController : ControllerBase
         }
     }
 }
-
 
 /// <summary>Body for <c>POST /api/signal-rules</c>. Every duration must be greater than zero.</summary>
 public class RegisterSignalRuleRequest

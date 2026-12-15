@@ -81,6 +81,11 @@ namespace IoTPlatform.Application
             return rule ?? throw new InvalidOperationException("Rule not found.");
         }
 
+        public IReadOnlyList<SignalRule> GetAllRules()
+        {
+            return repositoryRule.GetAll();
+        }
+
         public void ExecuteAddRule(SerialNumber locationSerial, SignalRule rule)
         {
             var location = repositoryLocation.GetLocationBySerial(locationSerial)

@@ -102,6 +102,53 @@ public class DevicesController : ControllerBase
             return NotFound();
         }
     }
+
+    /// <summary>
+    /// Changes a camera's lifecycle. <c>Active</c> calls <c>Activate</c>.
+    /// <c>Decommissioned</c> calls <c>Deactivate</c>.
+    /// </summary>
+    /// <response code="200">The camera after the status change.</response>
+    /// <response code="400">The serial is invalid, or the domain refused the transition.</response>
+    /// <response code="404">No camera exists for that serial.</response>
+    [HttpPatch("{id}")]
+    [ProducesResponseType(typeof(DeviceResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public IActionResult UpdateDeviceStatus(string id, [FromBody] UpdateDeviceStatusRequest request)
+    {
+        try
+        {
+            var serial = SerialNumber.Parse(id);
+            var device = _deviceActions.ExecuteUpdateStatus(serial, request.Status);
+            return Ok(new DeviceResponse
+            {
+                DeviceSerial = device.Serial.Value,
+                LocationSerial = device.LocationSerial.Value,
+                Name = device.DisplayName,
+                FacingDirection = device.FacingDirection,
+                FirmwareVersion = device.FirmwareVersion,
+                Status = device.Status
+            });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+        catch (InvalidOperationException ex) when (ex.Message.Contains("not found", StringComparison.OrdinalIgnoreCase))
+        {
+            return NotFound(ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+}
+
+/// <summary>Body for <c>PATCH /api/devices/{id}</c>.</summary>
+public class UpdateDeviceStatusRequest
+{
+    public DeviceLifecycle Status { get; set; }
 }
 
 /// <summary>Body for <c>POST /api/devices</c>.</summary>

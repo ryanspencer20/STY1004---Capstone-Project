@@ -1,4 +1,4 @@
-# STY1004 Capstone — Downtown Sudbury Traffic Platform
+# STY1004 Capstone — YAFTSA (Yet Another Fun Traffic Systems API)
 
 Phase 2 of the STY1004 software-development capstone. The platform is a shared rules engine for a corridor of traffic lights inspired by downtown Sudbury. An external simulator can connect to the API and try signal timings on the fly. The simulator itself is not part of this repository as it out of scope for this project.
 
@@ -14,10 +14,10 @@ The rules engine combines a time schedule (minimum green, maximum green, yellow,
 
 Two programs use one API. Neither one copies `SignalRule`, `IntersectionLocation`, or `ViolationAlerts` into its own project.
 
-| Client | Role |
-|---|---|
-| Dashboard (`IoTPlatform.Web`) | The control screen. People create, read, update, and delete the parameters a simulator will use. |
-| External simulator | Out of this repository. It reads the current parameters, posts a vehicle count or a speed, and displays the decision the API returns. |
+| Client                        | Role                                                                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Dashboard (`IoTPlatform.Web`) | The control screen. People create, read, update, and delete the parameters a simulator will use.                                                       |
+| External simulator            | Out of scope and out of this repository. It reads the current parameters, posts a vehicle count or a speed, and displays the decision the API returns. |
 
 A change made on the dashboard is what the simulator sees on its next call. No simulator rebuild, and no second copy of the rule files.
 
@@ -44,25 +44,13 @@ The signal-rule contract, for both the dashboard form and Swagger, is:
 | `countOverrideThreshold` | Greater than 0. A count at or above this value can override the phase |
 | `isEnabled` | When false, the rule does not override or advance the phase |
 
-Saving a rule looks up the location first. The location has to exist. Updating a stored rule is only valid for a location and approach that were created already.
+Saving a rule looks up the location first. The location has to exist. A second rule for the same location and approach is rejected. Changing a saved rule is `PATCH /api/signal-rules/{location}/{approach}`. Removing one is `DELETE` on that same URL. The location stays.
 
 Corridor safety stays on the API side. A green or advanced green is refused unless the opposite vehicle approach is red and both pedestrian signals are stopped. Pedestrians move only while both vehicle approaches are red. The simulator does not reimplement those transitions.
 
 Red-light and speeding checks stay in `ViolationAlerts`. The simulator posts the observed signal and speed. A red signal can record a red-light log. A speed above 70 km/h can record a speeding log. Any other case is a successful "nothing recorded" result, not an error. The 70 km/h cutoff is not repeated in the dashboard or in simulator code.
 
-Target HTTP shape:
-
-| Caller | Call | Purpose |
-|---|---|---|
-| Dashboard | `POST /api/locations`, `GET /api/locations/{serial}` | Create and open an intersection |
-| Dashboard | `POST /api/devices`, `GET /api/devices/{serial}` | Register and open a camera |
-| Dashboard | `POST /api/signal-rules`, `GET /api/signal-rules`, update, delete | The parameter catalog |
-| Simulator | `GET /api/signal-rules?locationSerial=INT-001` | Read the live rule before a run |
-| Simulator | `POST /api/telemetry` | Submit a count and a speed |
-| Simulator | Decision read | Whether the count overrides, and the next signal state |
-| Simulator | `POST /api/violations/red-light`, `POST /api/violations/speeding` | Ask the platform to judge the event |
-
-Swagger on the API project is the contract. The dashboard and any simulator build against that document.
+The implemented calls, status codes, and example bodies are in [API](#api). Swagger on the running API is the contract the dashboard and any simulator build against.
 
 Persistence stays in `IoTPlatform.Infrastructure`. `TrafficLightDataRepository` is the store behind the API. The database file is SQLite (`telemetry.db`). When the platform runs in Docker, only the API container opens that file, and the file lives on a mounted volume so a restart keeps the parameters.
 
@@ -81,21 +69,202 @@ Persistence stays in `IoTPlatform.Infrastructure`. `TrafficLightDataRepository` 
 
 ## What works today
 
-The Phase 2 solution builds and the unit tests pass. The pieces below are not in the repository yet: the API project, Swagger, dashboard calls to the API, GitHub Actions, and Docker Compose.
-
-The dashboard at `IoTPlatform.Web` has signal-parameter pages (list, create, details, edit, delete). Those pages still use one hard-coded row and do not save. The page model has a single green duration and allows an advanced green of 0. The live contract is the signal-rule table above. The form changes to match that contract before it is connected.
-
-`Program.cs` in the web project does not register the application classes or the repository. Opening the site does not reach the domain.
+The Phase 2 solution builds. Ryan's API work is done: `IoTPlatform.Api`, review will be needed to finalize section, serves Swagger and the calls in [API](#api), and those calls were checked by hand in Swagger. Automated HTTP tests are not in the suite yet. The dashboard still uses one hard-coded signal-parameter row and does not call the API yet. GitHub Actions and Docker Compose are not in the repository yet.
 
 From `Phase 2/IoTPlatform.Phase2`:
 
 ```bash
 dotnet build IoTPlatform.Phase2.slnx
 dotnet test IoTPlatform.Phase2.slnx
+dotnet run --project IoTPlatform.Api
 dotnet run --project IoTPlatform.Web
 ```
 
-The dashboard listens on `http://localhost:5168` and `https://localhost:7241`. The signal-parameter pages are under the Signal Parameters controller.
+The API listens on `http://localhost:5279`. Swagger is `http://localhost:5279/swagger`. The dashboard listens on `http://localhost:5168` and `https://localhost:7241`.
+
+## API
+
+`IoTPlatform.Api` is the HTTP boundary. Controllers parse serial numbers and return status codes. Domain and application code make the decisions. On startup the API runs the Entity Framework migration, which creates the SQLite tables in `telemetry.db` under the local application data folder.
+
+Create records in this order. A camera can be saved before its intersection, but a signal rule requires the location to exist already. `INT-001` is a poor first location test if `CAM-001` was saved with that serial, because the camera save writes a blank location row and a second insert of the same serial fails the primary key.
+
+| Code | Meaning |
+|---|---|
+| 200 | A read, a signal-rule update, or a decision succeeded |
+| 201 | A record was created |
+| 204 | No body. A violation was not stored, or a signal rule was deleted |
+| 400 | The domain rejected the value. The response body is the exception message |
+| 404 | The location, camera, or rule does not exist. A GET with no message returns the standard problem-details document |
+| 409 | A signal rule already exists for that location and approach |
+
+| Method | Path | Success |
+|---|---|---|
+| POST | `/api/devices` | 201 |
+| GET | `/api/devices/{id}` | 200 |
+| POST | `/api/locations` | 201 |
+| GET | `/api/locations/{id}` | 200 |
+| POST | `/api/signal-rules` | 201 |
+| GET | `/api/signal-rules/{id}/{approach}` | 200 |
+| PATCH | `/api/signal-rules/{id}/{approach}` | 200 |
+| DELETE | `/api/signal-rules/{id}/{approach}` | 204 |
+| POST | `/api/signal-rules/{id}/{approach}/decision` | 200 |
+| POST | `/api/telemetry` | 201 |
+| POST | `/api/violations/red-light` | 201 or 204 |
+| POST | `/api/violations/speeding` | 201 or 204 |
+
+There is no update or delete for cameras, locations, telemetry, or violations. There is no GET for telemetry. Swagger on the running API shows the same calls, with the summary from each controller.
+
+### Cameras
+
+`POST /api/devices` calls `DeviceActions.ExecuteRegistration`.
+
+```json
+{
+  "deviceSerial": "CAM-001",
+  "locationSerial": "INT-001",
+  "name": "Paris and Cedar",
+  "facingDirection": "North",
+  "firmwareVersion": "1.0.0"
+}
+```
+
+`facingDirection` is `North`, `South`, `East`, or `West`. A serial must be 7 characters, start with `INT-` or `CAM-`, and end in three digits. An empty name or firmware version is 400. `GET /api/devices/CAM-001` returns the saved camera and its lifecycle status. A new camera is `Commissioned`.
+
+### Locations
+
+`POST /api/locations` calls `IntersectionActions.ExecuteRegisterLocation`.
+
+```json
+{
+  "locationSerial": "INT-002",
+  "name": "Paris and Cedar",
+  "latitude": 46.49,
+  "longitude": -81.01
+}
+```
+
+`GET /api/locations/INT-002` returns that intersection. A new location starts with both vehicle approaches on `Red`. That default comes from `IntersectionLocation.Register`.
+
+### Signal rules
+
+`POST /api/signal-rules` calls `SignalRule.Create`, then saves the rule on the location. Every duration must be greater than zero, minimum green cannot exceed maximum green, and the count threshold must be greater than zero. Those failures are 400, and the message is the domain message, such as "All durations must be greater than zero."
+
+```json
+{
+  "locationSerial": "INT-002",
+  "approach": "NorthSouth",
+  "minGreenSeconds": 10,
+  "maxGreenSeconds": 30,
+  "yellowSeconds": 4,
+  "advancedGreenSeconds": 5,
+  "countOverrideThreshold": 8,
+  "isEnabled": true
+}
+```
+
+`GET /api/signal-rules/INT-002/NorthSouth` returns the saved rule. `approach` is `NorthSouth` or `EastWest`.
+
+`PATCH /api/signal-rules/INT-002/NorthSouth` replaces that rule. The location and approach stay in the URL. The body is the same durations as create, without the serial or approach. `SignalRule.Create` validates the new values, then `Apply` writes them onto the existing row. A missing rule is 404. Create still rejects a second rule for the same approach, so an edit must use PATCH.
+
+```json
+{
+  "minGreenSeconds": 12,
+  "maxGreenSeconds": 40,
+  "yellowSeconds": 4,
+  "advancedGreenSeconds": 5,
+  "countOverrideThreshold": 10,
+  "isEnabled": true
+}
+```
+
+`DELETE /api/signal-rules/INT-002/NorthSouth` removes that approach only. Success is 204 with no body. The location and any rule on the other approach stay. A second delete, or a GET after the delete, is 404.
+
+The dashboard edit form still posts one green duration and allows advanced green of 0. Those fields do not match this body. Dylan's form has to gain minimum green, maximum green, and the count threshold before Collin can send the edit to this call. Advanced green of 0 remains 400.
+
+`POST /api/signal-rules/INT-002/NorthSouth/decision` asks the saved rule two questions. `shouldOverride` comes from `SignalRule.ShouldOverride`. `nextState` comes from `SignalRule.NextState`.
+
+```json
+{
+  "vehicleCount": 8,
+  "currentState": "Green",
+  "elapsedSeconds": 30
+}
+```
+
+For the rule above, a count of 8 returns `"shouldOverride": true` and a count of 7 returns false. Green for 30 seconds returns `"nextState": "Yellow"` because the maximum green is 30. Green for 10 seconds stays `"Green"`. A negative `elapsedSeconds` is 400: "Elapsed time cannot be negative." A disabled rule does not override and does not advance the phase.
+
+### Telemetry
+
+`POST /api/telemetry` calls `TrafficTelemetry.Record` and stores the reading. The camera must already exist.
+
+```json
+{
+  "deviceSerial": "CAM-001",
+  "approach": "NorthSouth",
+  "vehicleCount": 8,
+  "speedKph": 40
+}
+```
+
+The response includes `recordedAt` in UTC. A speed of 0 or below is 400: "Speed must be greater than zero." A negative vehicle count is 400. There is no GET by id. The stored key is the camera serial, the timestamp, and the approach.
+
+### Violations
+
+Both calls confirm the camera, then call `ViolationAlerts`. The controller does not repeat the red-signal check or the 70 km/h check. A saved log is 201. A decision of "not a violation" is 204 with no body.
+
+`POST /api/violations/red-light` records a log only when `signal` is `Red`.
+
+```json
+{
+  "deviceSerial": "CAM-001",
+  "signal": "Red",
+  "speedKph": 40,
+  "plate": "ABCD123"
+}
+```
+
+The same body with `"signal": "Green"` is 204.
+
+`POST /api/violations/speeding` records a log only when `speedKph` is above 70.
+
+```json
+{
+  "deviceSerial": "CAM-001",
+  "signal": "Green",
+  "speedKph": 82,
+  "plate": "ABCD123"
+}
+```
+
+The same body with `"speedKph": 40` is 204. `signal` is `Red`, `Yellow`, `Green`, or `AdvancedGreen`. `plate` may be omitted.
+
+### HTTP tests
+
+Alex develops and runs these tests in `IoTPlatform.UnitTests`. They are not written yet. Each test should start the API and call it over HTTP, the same way Swagger does. Set `IOTPLATFORM_DB_PATH` to a temporary SQLite file so a test run does not write to the `telemetry.db` used by `dotnet run`. The API entry point is `Program`, which the test host can reference.
+
+The results to assert:
+
+| Call | Result |
+|---|---|
+| POST `/api/devices`, then GET | 201, then 200 with status `Commissioned` |
+| POST `/api/devices` with an empty name | 400, "Device name is required." |
+| POST `/api/devices` with a serial that is not 7 characters | 400 |
+| GET `/api/devices/CAM-000` | 404 |
+| POST `/api/locations`, then GET | 201, then 200 with both approaches `Red` |
+| POST `/api/locations` with a short serial | 400 |
+| GET `/api/locations/INT-000` | 404 |
+| POST, GET, decision, PATCH, GET, DELETE, GET, DELETE for one signal rule | 201, 200, 200 (`shouldOverride` true and `nextState` `Yellow` at count 8 and 30 seconds; false and `Green` at count 7 and 10 seconds), 200, 200 with threshold 10 and max green 40, 204, 404, 404 |
+| POST a rule with `advancedGreenSeconds` 0 | 400, "All durations must be greater than zero." |
+| POST the same approach twice | 201, then 409 |
+| POST a rule for `INT-000` | 404 |
+| Decision with `elapsedSeconds` -1 | 400, "Elapsed time cannot be negative." |
+| Decision on a disabled rule at count 8 and 30 seconds | 200, `shouldOverride` false, `nextState` `Green` |
+| POST `/api/telemetry` | 201, and `recordedAt` is UTC |
+| POST `/api/telemetry` with speed 0 | 400, "Speed must be greater than zero." |
+| POST `/api/telemetry` for `CAM-000` | 404 |
+| POST `/api/violations/red-light` with `Green`, then `Red` | 204, then 201 |
+| POST `/api/violations/speeding` at 70, then 82 | 204, then 201 |
+| POST `/api/violations/red-light` for `CAM-000` | 404 |
 
 ### Intersection Locations & Devices (API + Web)
 
@@ -146,14 +315,7 @@ Each person commits under their own GitHub account and should be able to explain
 
 ### Ryan - API integration
 
-Owns `IoTPlatform.Api` in the Phase 2 solution: Swagger, request and response models, dependency registration, and the status-code mapping.
-
-- Reference `IoTPlatform.Application` and `IoTPlatform.Infrastructure`. Leave the Phase 1 folder unchanged.
-- Register `TrafficLightDataRepository` for the repository interfaces, then register `DeviceActions`, `IntersectionActions`, and `ViolationAlerts`.
-- Add application methods where the domain already has the behavior but no method is exposed yet: save and load a location, list signal rules, and return the override and next-state decision.
-- Publish Swagger before the dashboard is wired, so the other roles build against the contract rather than against controller code.
-- Add API integration tests. One test saves a camera and reads it back. One test posts a signal rule with `advancedGreenSeconds` of 0 and expects 400.
-- Write the API section of this README when Swagger is actually reachable: how to run the API project and the Swagger URL.
+Done, needs review and sign off from two team members. Owns `IoTPlatform.Api`: Swagger, the calls in [API](#api), dependency registration, and the status-code mapping. Those calls were checked in Swagger. The dashboard is not wired to these calls yet. HTTP tests are Alex's work, not part of this role.
 
 ### Dylan — MVC dashboard
 
@@ -178,7 +340,7 @@ Owns the line between Dylan's pages and the API.
 Owns the MSTest suite and the workflow that runs it.
 
 - `IoTPlatform.UnitTests` keeps covering domain rules and application behavior. Phase 1 tests in the Phase 1 folder stay as they are.
-- New application methods added for the API get unit coverage here when they contain branching. API host tests stay with the API role.
+- Develop and run the HTTP tests in [HTTP tests](#http-tests) inside this same project. New API behavior gets a test here: a domain or application branch, and an HTTP call when the status code is part of the contract.
 - Add a GitHub Actions workflow that runs `dotnet build` and `dotnet test` on `Phase 2/IoTPlatform.Phase2/IoTPlatform.Phase2.slnx`.
 - The workflow does not deploy anywhere.
 
@@ -194,12 +356,10 @@ Owns Docker Compose for a fresh clone. Azure is out of this phase.
 
 ## Suggested build order
 
-1. API project with Swagger and dependency registration, then the device and location calls.
-2. Signal-rule create and list, with the contract in this README matching Swagger.
-3. Dashboard form updated to that contract, then Collin connects the pages.
-4. Telemetry, violation, and decision calls for a simulator to use.
-5. API integration tests, Alex's workflow, and Zach's Compose file.
-6. README run steps updated so a fresh clone matches what the containers actually do.
+1. API project with Swagger, devices, locations, signal rules (including update and delete), telemetry, violations, and the decision call. Done. See [API](#api).
+2. Dashboard form updated to the signal-rule contract, then Collin connects the pages.
+3. Alex's HTTP tests and GitHub Actions workflow, and Zach's Compose file. See [HTTP tests](#http-tests).
+4. README run steps updated again when Compose is the way a fresh clone starts.
 
 ## Course checklist for this phase
 
