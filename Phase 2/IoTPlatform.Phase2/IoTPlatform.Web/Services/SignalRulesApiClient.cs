@@ -50,6 +50,18 @@ public class SignalRulesApiClient
         return await response.Content.ReadFromJsonAsync<SignalRuleResponse>(SerializerOptions);
     }
 
+    // GET /api/signal-rules -> 200 OK list of all signal rules.
+    public async Task<List<SignalRuleResponse>> GetAllRulesAsync()
+        {
+            var response = await _apiClient.GetAsync("api/signal-rules");
+            response.EnsureSuccessStatusCode();
+
+            var rules = await response.Content
+               .ReadFromJsonAsync<List<SignalRuleResponse>>(SerializerOptions);
+
+          return rules ?? [];
+        }
+
     // PATCH /api/signal-rules/{id}/{approach} -> updated rule or null on 404.
     public async Task<SignalRuleResponse?> UpdateRuleAsync(
         string locationSerial,

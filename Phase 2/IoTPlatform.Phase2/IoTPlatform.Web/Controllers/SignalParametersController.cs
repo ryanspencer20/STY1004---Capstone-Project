@@ -39,19 +39,11 @@ public class SignalParametersController : Controller
             return View(items);
         }
 
-        string[] knownLocations = ["INT-001"];
-        RuleApproach[] approaches = [RuleApproach.NorthSouth, RuleApproach.EastWest];
+        var allRules = await _apiClient.GetAllRulesAsync();
 
-        foreach (var serial in knownLocations)
+        foreach (var rule in allRules)
         {
-            foreach (var ruleApproach in approaches)
-            {
-                var rule = await _apiClient.GetRuleAsync(serial, ruleApproach);
-                if (rule != null)
-                {
-                    items.Add(MapToViewModel(rule));
-                }
-            }
+            items.Add(MapToViewModel(rule));
         }
 
         return View(items);
